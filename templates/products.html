@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-boxes-stacked me-2"></i>АРСЕНАЛ (СКЛАД)</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal">
+        <i class="fas fa-plus me-1"></i>ПРИНЯТЬ НА ВООРУЖЕНИЕ
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-box-open me-2"></i>СПИСОК ИМУЩЕСТВА
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>НАИМЕНОВАНИЕ</th>
+                        <th>СТОИМОСТЬ</th>
+                        <th>КОЛ-ВО НА СКЛАДЕ</th>
+                        <th>КАТЕГОРИЯ</th>
+                        <th>ДЕЙСТВИЯ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.id }}</td>
+                        <td>
+                            <i class="fas fa-gear me-1 text-khaki"></i><strong>{{ product.name }}</strong>
+                        </td>
+                        <td><span class="text-success">${{ product.price }}</span></td>
+                        <td>
+                            {% if product.stock_quantity <= 10 %}
+                            <span class="badge bg-danger">НИЗКИЙ ЗАПАС: {{ product.stock_quantity }}</span>
+                            {% else %}
+                            <span class="badge bg-success">ДОСТУПНО: {{ product.stock_quantity }}</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge bg-info">{{ product.category_name or 'БЕЗ КАТЕГОРИИ' }}</span></td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-info">
+                                    <i class="fas fa-circle-info"></i>
+                                </button>
+                                <button class="btn btn-outline-warning">
+                                    <i class="fas fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn btn-outline-danger">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            <i class="fas fa-box-tissue fa-2x mb-2"></i>
+                            <p>АРСЕНАЛ ПУСТ</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Product Modal -->
+<div class="modal fade" id="addProductModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-box-open me-2"></i>НОВАЯ ПОСТАВКА В АРСЕНАЛ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addProductForm">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">НАИМЕНОВАНИЕ</label>
+                        <input type="text" class="form-control" id="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">ТЕХНИЧЕСКИЕ ХАРАКТЕРИСТИКИ</label>
+                        <textarea class="form-control" id="description" rows="3"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="price" class="form-label">СТОИМОСТЬ ($)</label>
+                            <input type="number" step="0.01" class="form-control" id="price" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="stock_quantity" class="form-label">КОЛИЧЕСТВО</label>
+                            <input type="number" class="form-control" id="stock_quantity" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="category_id" class="form-label">КАТЕГОРИЯ ИМУЩЕСТВА</label>
+                        <select class="form-control" id="category_id" required>
+                            <option value="">ВЫБЕРИТЕ КАТЕГОРИЮ...</option>
+                            <option value="1">ЭЛЕКТРОНИКА</option>
+                            <option value="2">СНАРЯЖЕНИЕ</option>
+                            <option value="3">ДОКУМЕНТАЦИЯ</option>
+                            <option value="4">БАЗА</option>
+                            <option value="5">СПОРТИНВЕНТАРЬ</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ОТМЕНА</button>
+                <button type="button" class="btn btn-primary" onclick="addProduct()">ПОСТАВИТЬ НА БАЛАНС</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function addProduct() {
+    const data = {
+        name: $('#name').val(),
+        description: $('#description').val(),
+        price: $('#price').val(),
+        stock_quantity: $('#stock_quantity').val(),
+        category_id: $('#category_id').val()
+    };
+    
+    $.ajax({
+        url: '/api/add_product',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(response) {
+            $('#addProductModal').modal('hide');
+            $('#addProductForm')[0].reset();
+            location.reload();
+        },
+        error: function(xhr) {
+            alert('Ошибка при добавлении в арсенал: ' + xhr.responseText);
+        }
+    });
+}
+</script>
+{% endblock %}

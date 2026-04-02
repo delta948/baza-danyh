@@ -1,0 +1,226 @@
+/* Military/Tactical CSS for Database Viewer */
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Impact&display=swap');
+
+:root {
+    --olive-dark: #3b4230;
+    --olive-medium: #4b533f;
+    --olive-light: #6b735f;
+    --khaki: #c2b280;
+    --khaki-dark: #a89968;
+    --desert-sand: #edc9af;
+    --charcoal: #1a1a1a;
+    --hazard-yellow: #f1c40f;
+    --tactical-red: #c0392b;
+    --tactical-blue: #2980b9;
+    --military-border: 2px solid var(--olive-dark);
+}
+
+body {
+    font-family: 'Roboto Mono', monospace;
+    background-color: #2b3023;
+    background-image: radial-gradient(var(--olive-medium) 0.5px, transparent 0.5px);
+    background-size: 20px 20px;
+    color: var(--desert-sand);
+}
+
+h1, h2, h3, h4, h5, .navbar-brand {
+    font-family: 'Impact', sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.navbar {
+    background-color: var(--charcoal) !important;
+    border-bottom: 4px solid var(--olive-dark);
+}
+
+.navbar-brand {
+    color: var(--khaki) !important;
+    text-shadow: 2px 2px 0px #000;
+}
+
+.nav-link {
+    color: var(--desert-sand) !important;
+    border: 1px solid transparent;
+    margin: 0 5px;
+    transition: all 0.2s;
+}
+
+.nav-link:hover {
+    background-color: var(--olive-medium);
+    border: 1px solid var(--khaki);
+}
+
+.nav-link.active {
+    background-color: var(--olive-dark) !important;
+    color: var(--hazard-yellow) !important;
+}
+
+.jumbotron {
+    background: var(--olive-dark);
+    border: 5px double var(--khaki);
+    position: relative;
+    overflow: hidden;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.jumbotron::before {
+    content: "ОГРАНИЧЕННЫЙ ДОСТУП";
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--tactical-red);
+    color: white;
+    padding: 2px 10px;
+    font-weight: bold;
+    font-size: 0.8rem;
+    transform: rotate(5deg);
+}
+
+.card {
+    background-color: var(--olive-medium);
+    border: 2px solid var(--olive-dark);
+    border-radius: 0;
+    color: var(--desert-sand);
+    box-shadow: 5px 5px 0px var(--charcoal);
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    background-color: var(--olive-dark) !important;
+    border-bottom: 2px solid var(--khaki);
+    color: var(--khaki);
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+.table {
+    color: var(--desert-sand);
+    border-collapse: separate;
+    border-spacing: 0 5px;
+}
+
+.table thead th {
+    background-color: var(--charcoal);
+    color: var(--hazard-yellow);
+    border: none;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+.table tbody tr {
+    background-color: rgba(26, 26, 26, 0.4);
+    transition: all 0.2s;
+}
+
+.table tbody tr:hover {
+    background-color: var(--olive-dark);
+    transform: scale(1.01);
+}
+
+.table td {
+    border-top: 1px solid var(--olive-dark);
+    border-bottom: 1px solid var(--olive-dark);
+}
+
+.btn {
+    border-radius: 0;
+    text-transform: uppercase;
+    font-weight: bold;
+    letter-spacing: 1px;
+    border: 2px solid rgba(0,0,0,0.2);
+}
+
+.btn-primary {
+    background-color: var(--olive-dark);
+    border-color: var(--khaki);
+    color: var(--khaki);
+}
+
+.btn-primary:hover {
+    background-color: var(--olive-light);
+    border-color: var(--desert-sand);
+    color: var(--desert-sand);
+}
+
+.btn-success { background-color: #2d5a27; }
+.btn-danger { background-color: #7a2016; }
+.btn-warning { background-color: #8a6d1a; }
+.btn-info { background-color: #1a5a6a; }
+
+.badge {
+    border-radius: 0;
+    padding: 0.5em 0.8em;
+    font-family: 'Roboto Mono', monospace;
+}
+
+.bg-primary { background-color: var(--olive-dark) !important; }
+.bg-success { background-color: #2d5a27 !important; }
+.bg-info { background-color: #1a5a6a !important; }
+.bg-warning { background-color: #8a6d1a !important; }
+.bg-danger { background-color: #7a2016 !important; }
+
+.stats-card h4 {
+    color: var(--hazard-yellow);
+    font-size: 2rem;
+}
+
+/* Tactical Overlay */
+.tactical-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+    background-size: 100% 4px, 3px 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+.modal-content {
+    background-color: var(--olive-medium);
+    border: 4px solid var(--olive-dark);
+    border-radius: 0;
+    color: var(--desert-sand);
+}
+
+.modal-header, .modal-footer {
+    background-color: var(--olive-dark);
+    border: none;
+}
+
+.form-control {
+    background-color: var(--charcoal);
+    border: 1px solid var(--olive-dark);
+    color: var(--hazard-yellow);
+    border-radius: 0;
+}
+
+.form-control:focus {
+    background-color: #000;
+    border-color: var(--khaki);
+    color: #fff;
+    box-shadow: 0 0 10px var(--olive-dark);
+}
+
+/* Scanner effect */
+@keyframes scan {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+}
+
+.scanner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--hazard-yellow);
+    box-shadow: 0 0 10px var(--hazard-yellow);
+    animation: scan 4s linear infinite;
+    opacity: 0.3;
+}

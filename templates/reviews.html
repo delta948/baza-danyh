@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-comment-dots me-2"></i>РАПОРТЫ И ОТЗЫВЫ</h2>
+</div>
+
+<div class="row">
+    {% for review in reviews %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>ОТПРАВИТЕЛЬ: {{ review.username | upper }}</span>
+                <span class="text-warning">
+                    {% for i in range(review.rating) %}
+                    <i class="fas fa-star"></i>
+                    {% endfor %}
+                </span>
+            </div>
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-khaki">ОБЪЕКТ: {{ review.product_name | upper }}</h6>
+                <p class="card-text">"{{ review.comment }}"</p>
+            </div>
+            <div class="card-footer text-muted small">
+                ДАТА ПОДАЧИ РАПОРТА: {{ review.created_at }}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5">
+        <i class="fas fa-comments-slash fa-3x mb-3 text-muted"></i>
+        <p class="text-muted">РАПОРТЫ НЕ ПОСТУПАЛИ</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

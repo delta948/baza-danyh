@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron text-white p-5 mb-4 position-relative">
+            <div class="scanner"></div>
+            <h1 class="display-4">
+                <i class="fas fa-shield-halved me-3"></i>ЦЕНТРАЛЬНАЯ БАЗА КОМАНДОВАНИЯ
+            </h1>
+            <p class="lead">УСТАНОВКА ЗАЩИЩЕННОГО СОЕДИНЕНИЯ С ТАКТИЧЕСКИМИ АКТИВАМИ</p>
+            <hr class="my-4" style="border-top: 2px solid var(--khaki)">
+            <p>МОНИТОРИНГ ЛИЧНОГО СОСТАВА, АРСЕНАЛА, ЛОГИСТИКИ И РАЗВЕДДАННЫХ В РЕАЛЬНОМ ВРЕМЕНИ.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row" id="stats-cards">
+    <div class="col-md-2 col-sm-6 mb-3">
+        <div class="card stats-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title" id="users-count">-</h4>
+                        <p class="card-text small">ЛИЧНЫЙ СОСТАВ</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-shield fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6 mb-3">
+        <div class="card stats-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title" id="categories-count">-</h4>
+                        <p class="card-text small">РАЗВЕДДАННЫЕ</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-folder-tree fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6 mb-3">
+        <div class="card stats-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title" id="products-count">-</h4>
+                        <p class="card-text small">АРСЕНАЛ</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-boxes-stacked fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6 mb-3">
+        <div class="card stats-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title" id="orders-count">-</h4>
+                        <p class="card-text small">ЛОГИСТИКА</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-truck-ramp-box fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6 mb-3">
+        <div class="card stats-card h-100">
+            <div class="card-body text-center">
+                <h4 class="card-title">SQL-T</h4>
+                <p class="card-text small">ДВИЖОК</p>
+                <i class="fas fa-microchip fa-2x"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-crosshairs me-2"></i>БЫСТРОЕ РАЗВЕРТЫВАНИЕ</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <a href="{{ url_for('users') }}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-users me-2"></i>ЛИЧНЫЙ СОСТАВ
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-bomb me-2"></i>ПРОВЕРКА АРСЕНАЛА
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <a href="{{ url_for('orders') }}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-map-location-dot me-2"></i>КОНТРОЛЬ ЛОГИСТИКИ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-file-contract me-2"></i>СИСТЕМНАЯ СВОДКА</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-caret-right text-success me-2"></i>БД SQLITE ЗАШИФРОВАНА</li>
+                    <li><i class="fas fa-caret-right text-success me-2"></i>ТАКТИЧЕСКИЕ ТАБЛИЦЫ: 5</li>
+                    <li><i class="fas fa-caret-right text-success me-2"></i>ДАННЫЕ ЗАГРУЖЕНЫ</li>
+                    <li><i class="fas fa-caret-right text-success me-2"></i>ВЕБ-ИНТЕРФЕЙС В СЕТИ</li>
+                </ul>
+                <div class="mt-3">
+                    <small class="text-warning">
+                        <i class="fas fa-clock-rotate-left me-1"></i>
+                        ПОСЛЕДНЯЯ СИНХР.: <span id="last-updated">СЕЙЧАС</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function loadStats() {
+    $.get('/api/stats', function(data) {
+        $('#users-count').text(data.users);
+        $('#categories-count').text(data.categories);
+        $('#products-count').text(data.products);
+        $('#orders-count').text(data.orders);
+        $('#stats-loading').text('СИНХРОНИЗИРОВАНО');
+        $('#last-updated').text(new Date().toLocaleTimeString());
+    });
+}
+
+$(document).ready(function() {
+    loadStats();
+    setInterval(loadStats, 30000);
+});
+</script>
+{% endblock %}

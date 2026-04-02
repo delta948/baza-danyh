@@ -1,0 +1,519 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-tower-broadcast me-2"></i>КОНТРОЛЬ ОПЕРАЦИЙ (АДМИН)</h2>
+    <div class="btn-group">
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+            <i class="fas fa-plus me-1"></i>НОВАЯ КАТЕГОРИЯ РАЗВЕДДАННЫХ
+        </button>
+        <button class="btn btn-info" onclick="exportData()">
+            <i class="fas fa-download me-1"></i>ВЫГРУЗКА ДАННЫХ
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">ОБЩИЙ БЮДЖЕТ</h5>
+                <h3 id="total-revenue">$0.00</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">АКТИВНЫЕ ЗАДАЧИ</h5>
+                <h3 id="active-orders">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h5 class="card-title">ЕДИНИЦ В АРСЕНАЛЕ</h5>
+                <h3 id="total-stock">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5 class="card-title">СРЕДНИЙ РЕЙТИНГ</h5>
+                <h3 id="avg-rating">0.0</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Management Tabs -->
+<div class="card">
+    <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" id="adminTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="categories-tab" data-bs-toggle="tab" data-bs-target="#categories" type="button" role="tab">
+                    <i class="fas fa-tags me-1"></i>РАЗВЕДДАННЫЕ
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab">
+                    <i class="fas fa-truck-ramp-box me-1"></i>ЛОГИСТИКА
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab">
+                    <i class="fas fa-user-shield me-1"></i>ПЕРСОНАЛ
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button" role="tab">
+                    <i class="fas fa-boxes-stacked me-1"></i>АРСЕНАЛ
+                </button>
+            </li>
+        </ul>
+    </div>
+    <div class="card-body">
+        <div class="tab-content" id="adminTabContent">
+            <!-- Categories Tab -->
+            <div class="tab-pane fade show active" id="categories" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>НАЗВАНИЕ</th>
+                                <th>ОПИСАНИЕ</th>
+                                <th>ЕДИНИЦ</th>
+                                <th>ДАТА</th>
+                                <th>ДЕЙСТВИЯ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categories-table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div class="tab-pane fade" id="orders" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>ОПЕРАТИВНИК</th>
+                                <th>СУММА</th>
+                                <th>СТАТУС</th>
+                                <th>ДАТА</th>
+                                <th>ДЕЙСТВИЯ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div class="tab-pane fade" id="users" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>ПОЗЫВНОЙ</th>
+                                <th>EMAIL</th>
+                                <th>ЗАДАЧ</th>
+                                <th>РЕГИСТРАЦИЯ</th>
+                                <th>ДЕЙСТВИЯ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div class="tab-pane fade" id="products" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>НАИМЕНОВАНИЕ</th>
+                                <th>ЦЕНА</th>
+                                <th>ЗАПАС</th>
+                                <th>КАТЕГОРИЯ</th>
+                                <th>ДЕЙСТВИЯ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Category Modal -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus me-2"></i>НОВАЯ КАТЕГОРИЯ РАЗВЕДДАННЫХ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addCategoryForm">
+                    <div class="mb-3">
+                        <label for="category-name" class="form-label">НАЗВАНИЕ КАТЕГОРИИ</label>
+                        <input type="text" class="form-control" id="category-name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="category-description" class="form-label">ОПИСАНИЕ/ДОПУСК</label>
+                        <textarea class="form-control" id="category-description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ОТМЕНА</button>
+                <button type="button" class="btn btn-primary" onclick="addCategory()">ВНЕСТИ В РЕЕСТР</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div class="modal fade" id="editCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit me-2"></i>РЕДАКТИРОВАТЬ РАЗВЕДДАННЫЕ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editCategoryForm">
+                    <input type="hidden" id="edit-category-id">
+                    <div class="mb-3">
+                        <label for="edit-category-name" class="form-label">НАЗВАНИЕ КАТЕГОРИИ</label>
+                        <input type="text" class="form-control" id="edit-category-name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-category-description" class="form-label">ОПИСАНИЕ/ДОПУСК</label>
+                        <textarea class="form-control" id="edit-category-description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ОТМЕНА</button>
+                <button type="button" class="btn btn-primary" onclick="updateCategory()">ОБНОВИТЬ</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Load admin data
+function loadAdminData() {
+    // Load statistics
+    $.get('/api/admin/stats', function(stats) {
+        $('#total-revenue').text('$' + stats.total_revenue.toFixed(2));
+        $('#active-orders').text(stats.active_orders);
+        $('#total-stock').text(stats.total_stock);
+        $('#avg-rating').text(stats.avg_rating.toFixed(1));
+    });
+
+    // Load categories
+    $.get('/api/admin/categories', function(categories) {
+        let html = '';
+        categories.forEach(cat => {
+            html += `
+                <tr>
+                    <td>${cat.id}</td>
+                    <td><strong>${cat.name}</strong></td>
+                    <td>${cat.description || '-'}</td>
+                    <td><span class="badge bg-info">${cat.product_count}</span></td>
+                    <td>${cat.created_at}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-warning" onclick="editCategory(${cat.id}, '${cat.name}', '${cat.description || ''}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="deleteCategory(${cat.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+        $('#categories-table').html(html || '<tr><td colspan="6" class="text-center text-muted">Разведданные не найдены</td></tr>');
+    });
+
+    // Load orders
+    $.get('/api/admin/orders', function(orders) {
+        let html = '';
+        orders.forEach(order => {
+            const statusClass = order.status === 'delivered' ? 'success' : 
+                              order.status === 'processing' ? 'warning' : 
+                              order.status === 'shipped' ? 'info' : 'secondary';
+            const statusText = order.status === 'delivered' ? 'ВЫПОЛНЕНО' :
+                              order.status === 'processing' ? 'В ОБРАБОТКЕ' :
+                              order.status === 'shipped' ? 'В ПУТИ' : order.status;
+            
+            html += `
+                <tr>
+                    <td>${order.id}</td>
+                    <td>${order.username}</td>
+                    <td><strong>$${order.total_amount}</strong></td>
+                    <td><span class="badge bg-${statusClass}">${statusText}</span></td>
+                    <td>${order.order_date}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="viewOrder(${order.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="updateOrderStatus(${order.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+        $('#orders-table').html(html || '<tr><td colspan="6" class="text-center text-muted">Задачи не найдены</td></tr>');
+    });
+
+    // Load users
+    $.get('/api/admin/users', function(users) {
+        let html = '';
+        users.forEach(user => {
+            html += `
+                <tr>
+                    <td>${user.id}</td>
+                    <td><strong>${user.username}</strong></td>
+                    <td>${user.email}</td>
+                    <td><span class="badge bg-info">${user.order_count}</span></td>
+                    <td>${user.created_at}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="viewUser(${user.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="deleteUser(${user.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+        $('#users-table').html(html || '<tr><td colspan="6" class="text-center text-muted">Персонал не найден</td></tr>');
+    });
+
+    // Load products
+    $.get('/api/admin/products', function(products) {
+        let html = '';
+        products.forEach(product => {
+            const stockClass = product.stock_quantity > 10 ? 'success' : 
+                              product.stock_quantity > 0 ? 'warning' : 'danger';
+            const stockText = product.stock_quantity > 0 ? product.stock_quantity : 'ОТСУТСТВУЕТ';
+            
+            html += `
+                <tr>
+                    <td>${product.id}</td>
+                    <td><strong>${product.name}</strong></td>
+                    <td>$${product.price}</td>
+                    <td><span class="badge bg-${stockClass}">${stockText}</span></td>
+                    <td>${product.category_name || 'БЕЗ КАТЕГОРИИ'}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-warning" onclick="editProduct(${product.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="deleteProduct(${product.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+        $('#products-table').html(html || '<tr><td colspan="6" class="text-center text-muted">Арсенал пуст</td></tr>');
+    });
+}
+
+// Category functions
+function addCategory() {
+    const data = {
+        name: $('#category-name').val(),
+        description: $('#category-description').val()
+    };
+    
+    $.ajax({
+        url: '/api/admin/add_category',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(response) {
+            $('#addCategoryModal').modal('hide');
+            $('#addCategoryForm')[0].reset();
+            loadAdminData();
+        },
+        error: function(xhr) {
+            alert('Ошибка при добавлении: ' + xhr.responseText);
+        }
+    });
+}
+
+function editCategory(id, name, description) {
+    $('#edit-category-id').val(id);
+    $('#edit-category-name').val(name);
+    $('#edit-category-description').val(description);
+    $('#editCategoryModal').modal('show');
+}
+
+function updateCategory() {
+    const data = {
+        id: $('#edit-category-id').val(),
+        name: $('#edit-category-name').val(),
+        description: $('#edit-category-description').val()
+    };
+    
+    $.ajax({
+        url: '/api/admin/update_category',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(response) {
+            $('#editCategoryModal').modal('hide');
+            loadAdminData();
+        },
+        error: function(xhr) {
+            alert('Ошибка при обновлении: ' + xhr.responseText);
+        }
+    });
+}
+
+function deleteCategory(id) {
+    if (confirm('Вы уверены, что хотите удалить эту категорию разведданных?')) {
+        $.ajax({
+            url: '/api/admin/delete_category/' + id,
+            method: 'DELETE',
+            success: function(response) {
+                loadAdminData();
+            },
+            error: function(xhr) {
+                alert('Ошибка при удалении: ' + xhr.responseText);
+            }
+        });
+    }
+}
+
+// Other admin functions
+function viewOrder(id) {
+    alert('Просмотр задачи #' + id);
+}
+
+function updateOrderStatus(id) {
+    const newStatus = prompt('Введите новый статус (pending/processing/shipped/delivered/cancelled):');
+    if (newStatus) {
+        $.ajax({
+            url: '/api/admin/update_order_status',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ id: id, status: newStatus }),
+            success: function(response) {
+                loadAdminData();
+            },
+            error: function(xhr) {
+                alert('Ошибка при обновлении статуса: ' + xhr.responseText);
+            }
+        });
+    }
+}
+
+function viewUser(id) {
+    alert('Просмотр досье оперативного сотрудника #' + id);
+}
+
+function deleteUser(id) {
+    if (confirm('ВЫ УВЕРЕНЫ, ЧТО ХОТИТЕ ИСКЛЮЧИТЬ ОПЕРАТИВНИКА ИЗ СПИСКОВ?')) {
+        $.ajax({
+            url: '/api/admin/delete_user/' + id,
+            method: 'DELETE',
+            success: function(response) {
+                loadAdminData();
+            },
+            error: function(xhr) {
+                alert('Ошибка при исключении: ' + xhr.responseText);
+            }
+        });
+    }
+}
+
+function editProduct(id) {
+    alert('Редактирование параметров единицы арсенала #' + id);
+}
+
+function deleteProduct(id) {
+    if (confirm('ВЫ УВЕРЕНЫ, ЧТО ХОТИТЕ СПИСАТЬ ИМУЩЕСТВО?')) {
+        $.ajax({
+            url: '/api/admin/delete_product/' + id,
+            method: 'DELETE',
+            success: function(response) {
+                if (response.success) {
+                    loadAdminData();
+                } else {
+                    alert('Ошибка при списании: ' + response.error);
+                }
+            },
+            error: function(xhr) {
+                alert('Ошибка при выполнении запроса: ' + xhr.statusText);
+            }
+        });
+    }
+}
+
+
+function exportData() {
+    // Simple export functionality to CSV
+    const activeTab = $('.tab-pane.active');
+    const tableName = activeTab.attr('id');
+    const table = activeTab.find('table');
+    let csv = [];
+    
+    table.find('tr').each(function() {
+        let row = [];
+        $(this).find('th, td').each(function() {
+            // Remove buttons and icons from text
+            let text = $(this).clone().find('button, i').remove().end().text().trim();
+            row.push('"' + text.replace(/"/g, '""') + '"');
+        });
+        if (row.length > 0) csv.push(row.join(','));
+    });
+    
+    const csvContent = "\uFEFF" + csv.join("\n"); // Add BOM for Excel UTF-8
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", tableName + "_export.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Load data on page load
+$(document).ready(function() {
+    loadAdminData();
+});
+</script>
+{% endblock %}
